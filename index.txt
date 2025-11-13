@@ -1,0 +1,1433 @@
+
+import { base44 } from "@/api/base44Client";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import { createPageUrl } from "@/utils";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { 
+  TrendingUp, Target, Zap, BookOpen, Calculator, 
+  ArrowRight, Sparkles, Trophy, Rocket
+} from "lucide-react";
+import { motion } from "framer-motion";
+
+export default function Home() {
+  const { data: goals, isLoading } = useQuery({
+    queryKey: ['goals'],
+    queryFn: () => base44.entities.Goal.list('-created_date'),
+    initialData: [],
+  });
+
+  const activeGoals = goals.filter(g => g.status === 'em_progresso');
+  const totalProgress = activeGoals.reduce((sum, goal) => 
+    sum + ((goal.current_amount / goal.target_amount) * 100), 0) / (activeGoals.length || 1);
+
+  const methods = [
+    {
+      title: "Investimentos Inteligentes",
+      description: "Ações, fundos e renda fixa",
+      icon: TrendingUp,
+      color: "from-blue-500 to-cyan-500",
+      path: "Methods"
+    },
+    {
+      title: "Empreendedorismo",
+      description: "Construa seu próprio negócio",
+      icon: Rocket,
+      color: "from-purple-500 to-pink-500",
+      path: "Methods"
+    },
+    {
+      title: "Renda Extra",
+      description: "Multiplique suas fontes de renda",
+      icon: Zap,
+      color: "from-amber-500 to-orange-500",
+      path: "Methods"
+    },
+    {
+      title: "Desenvolvimento Pessoal",
+      description: "Aumente seu valor de mercado",
+      icon: Sparkles,
+      color: "from-green-500 to-emerald-500",
+      path: "Methods"
+    }
+  ];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-black via-zinc-900 to-black p-6 md:p-12">
+      <div className="max-w-7xl mx-auto space-y-12">
+        {/* Hero Section */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-center space-y-6 py-12"
+        >
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-sm font-medium mb-4">
+            <Trophy className="w-4 h-4" />
+            Seu caminho para a liberdade financeira
+          </div>
+          
+          <h1 className="text-5xl md:text-7xl font-bold bg-gradient-to-r from-white via-amber-200 to-amber-500 bg-clip-text text-transparent leading-tight">
+            Construa Sua Riqueza
+          </h1>
+          
+          <p className="text-xl text-zinc-400 max-w-2xl mx-auto leading-relaxed">
+            Métodos comprovados, estratégias práticas e ferramentas poderosas 
+            para transformar seus sonhos financeiros em realidade
+          </p>
+
+          <div className="flex flex-wrap gap-4 justify-center pt-6">
+            <Link to={createPageUrl("Methods")}>
+              <Button size="lg" className="bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-black font-semibold px-8 py-6 text-lg rounded-xl shadow-lg shadow-amber-500/30">
+                Explorar Métodos
+                <ArrowRight className="w-5 h-5 ml-2" />
+              </Button>
+            </Link>
+            <Link to={createPageUrl("Goals")}>
+              <Button size="lg" variant="outline" className="border-zinc-700 text-white hover:bg-zinc-800 px-8 py-6 text-lg rounded-xl">
+                Minhas Metas
+                <Target className="w-5 h-5 ml-2" />
+              </Button>
+            </Link>
+          </div>
+        </motion.div>
+
+        {/* Stats Cards */}
+        {activeGoals.length > 0 && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.2 }}
+            className="grid md:grid-cols-3 gap-6"
+          >
+            <Card className="bg-gradient-to-br from-zinc-900 to-zinc-800 border-zinc-700 p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-zinc-400 text-sm">Metas Ativas</p>
+                  <p className="text-3xl font-bold text-white mt-2">{activeGoals.length}</p>
+                </div>
+                <div className="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center">
+                  <Target className="w-6 h-6 text-blue-400" />
+                </div>
+              </div>
+            </Card>
+
+            <Card className="bg-gradient-to-br from-zinc-900 to-zinc-800 border-zinc-700 p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-zinc-400 text-sm">Progresso Médio</p>
+                  <p className="text-3xl font-bold text-white mt-2">{totalProgress.toFixed(0)}%</p>
+                </div>
+                <div className="w-12 h-12 rounded-xl bg-green-500/20 flex items-center justify-center">
+                  <TrendingUp className="w-6 h-6 text-green-400" />
+                </div>
+              </div>
+            </Card>
+
+            <Card className="bg-gradient-to-br from-zinc-900 to-zinc-800 border-zinc-700 p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-zinc-400 text-sm">Meta Total</p>
+                  <p className="text-3xl font-bold text-white mt-2">
+                    R$ {(activeGoals.reduce((sum, g) => sum + g.target_amount, 0) / 1000).toFixed(0)}k
+                  </p>
+                </div>
+                <div className="w-12 h-12 rounded-xl bg-amber-500/20 flex items-center justify-center">
+                  <Trophy className="w-6 h-6 text-amber-400" />
+                </div>
+              </div>
+            </Card>
+          </motion.div>
+        )}
+
+        {/* Methods Grid */}
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <h2 className="text-3xl font-bold text-white">Métodos de Enriquecimento</h2>
+            <Link to={createPageUrl("Methods")}>
+              <Button variant="ghost" className="text-amber-400 hover:text-amber-300 hover:bg-amber-500/10">
+                Ver Todos
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            </Link>
+          </div>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {methods.map((method, index) => (
+              <motion.div
+                key={method.title}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 * index }}
+              >
+                <Link to={createPageUrl(method.path)}>
+                  <Card className="bg-zinc-900 border-zinc-800 p-6 hover:border-zinc-700 transition-all duration-300 hover:shadow-lg hover:shadow-amber-500/10 group cursor-pointer h-full">
+                    <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${method.color} p-3 mb-4 group-hover:scale-110 transition-transform`}>
+                      <method.icon className="w-full h-full text-white" />
+                    </div>
+                    <h3 className="text-xl font-bold text-white mb-2 group-hover:text-amber-400 transition-colors">
+                      {method.title}
+                    </h3>
+                    <p className="text-zinc-400 text-sm leading-relaxed">
+                      {method.description}
+                    </p>
+                    <div className="mt-4 flex items-center text-amber-400 text-sm font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+                      Saiba mais
+                      <ArrowRight className="w-4 h-4 ml-1" />
+                    </div>
+                  </Card>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+
+        {/* Quick Actions */}
+        <div className="grid md:grid-cols-2 gap-6">
+          <Link to={createPageUrl("Calculators")}>
+            <Card className="bg-gradient-to-br from-purple-900/30 to-pink-900/30 border-purple-500/30 p-8 hover:shadow-lg hover:shadow-purple-500/20 transition-all duration-300 group cursor-pointer">
+              <div className="flex items-start justify-between">
+                <div className="space-y-3">
+                  <Calculator className="w-10 h-10 text-purple-400" />
+                  <h3 className="text-2xl font-bold text-white">Calculadoras</h3>
+                  <p className="text-zinc-300">
+                    Simule investimentos e descubra quanto tempo levará para atingir seus objetivos
+                  </p>
+                </div>
+                <ArrowRight className="w-6 h-6 text-purple-400 group-hover:translate-x-2 transition-transform" />
+              </div>
+            </Card>
+          </Link>
+
+          <Link to={createPageUrl("Goals")}>
+            <Card className="bg-gradient-to-br from-amber-900/30 to-orange-900/30 border-amber-500/30 p-8 hover:shadow-lg hover:shadow-amber-500/20 transition-all duration-300 group cursor-pointer">
+              <div className="flex items-start justify-between">
+                <div className="space-y-3">
+                  <Target className="w-10 h-10 text-amber-400" />
+                  <h3 className="text-2xl font-bold text-white">Defina Suas Metas</h3>
+                  <p className="text-zinc-300">
+                    Estabeleça objetivos claros e acompanhe seu progresso rumo ao primeiro milhão
+                  </p>
+                </div>
+                <ArrowRight className="w-6 h-6 text-amber-400 group-hover:translate-x-2 transition-transform" />
+              </div>
+            </Card>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}import React, { useState } from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { 
+  TrendingUp, Building2, Briefcase, GraduationCap, 
+  Home, Bitcoin, Laptop, Store, Search, ArrowRight,
+  DollarSign, Clock, BarChart3, CheckCircle2
+} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+
+const methodsData = [
+  {
+    id: 1,
+    title: "Investimentos em Ações",
+    category: "Investimentos",
+    icon: TrendingUp,
+    difficulty: "Intermediário",
+    timeframe: "5-10 anos",
+    potential: "Alto",
+    color: "from-blue-500 to-cyan-500",
+    description: "Construa riqueza através do mercado de ações com estratégias de longo prazo",
+    steps: [
+      "Abra uma conta em uma corretora de valores",
+      "Estude análise fundamentalista e técnica",
+      "Diversifique seu portfólio em diferentes setores",
+      "Invista regularmente (estratégia DCA)",
+      "Reinvista os dividendos para crescimento composto"
+    ],
+    tips: [
+      "Comece com empresas sólidas e conhecidas",
+      "Não invista dinheiro que você precisa no curto prazo",
+      "Mantenha emoções fora das decisões de investimento",
+      "Acompanhe resultados trimestrais das empresas"
+    ]
+  },
+  {
+    id: 2,
+    title: "Empreendedorismo Digital",
+    category: "Negócios",
+    icon: Laptop,
+    difficulty: "Avançado",
+    timeframe: "2-5 anos",
+    potential: "Muito Alto",
+    color: "from-purple-500 to-pink-500",
+    description: "Crie e escale negócios online com baixo investimento inicial",
+    steps: [
+      "Identifique um nicho de mercado com demanda",
+      "Valide sua ideia com um MVP (Produto Mínimo Viável)",
+      "Construa presença digital (site, redes sociais)",
+      "Desenvolva estratégias de marketing digital",
+      "Escale operações e automatize processos"
+    ],
+    tips: [
+      "Foque em resolver problemas reais das pessoas",
+      "Invista em aprender marketing digital",
+      "Network é fundamental para crescimento",
+      "Teste, mede e otimize constantemente"
+    ]
+  },
+  {
+    id: 3,
+    title: "Investimento Imobiliário",
+    category: "Imóveis",
+    icon: Home,
+    difficulty: "Intermediário",
+    timeframe: "3-7 anos",
+    potential: "Alto",
+    color: "from-green-500 to-emerald-500",
+    description: "Gere renda passiva e valorização através de propriedades",
+    steps: [
+      "Estude o mercado imobiliário da sua região",
+      "Analise a localização e potencial de valorização",
+      "Avalie opções de financiamento disponíveis",
+      "Compre imóveis com potencial de aluguel",
+      "Gerencie propriedades ou contrate gestão profissional"
+    ],
+    tips: [
+      "Localização é o fator mais importante",
+      "Considere Fundos Imobiliários (FIIs) para começar",
+      "Calcule todos os custos antes de comprar",
+      "Diversifique em diferentes tipos de imóveis"
+    ]
+  },
+  {
+    id: 4,
+    title: "Desenvolvimento de Carreira",
+    category: "Carreira",
+    icon: GraduationCap,
+    difficulty: "Básico",
+    timeframe: "3-10 anos",
+    potential: "Médio-Alto",
+    color: "from-amber-500 to-orange-500",
+    description: "Aumente seu valor no mercado e negocie salários maiores",
+    steps: [
+      "Identifique habilidades de alta demanda no mercado",
+      "Invista em educação e certificações relevantes",
+      "Construa um portfólio sólido de projetos",
+      "Desenvolva soft skills (comunicação, liderança)",
+      "Busque promoções ou mude para empresas que pagam melhor"
+    ],
+    tips: [
+      "Especialize-se em áreas com escassez de profissionais",
+      "Mantenha seu LinkedIn sempre atualizado",
+      "Peça feedback regular e trabalhe nos pontos fracos",
+      "Considere trabalho remoto para empresas internacionais"
+    ]
+  },
+  {
+    id: 5,
+    title: "Criptomoedas",
+    category: "Investimentos",
+    icon: Bitcoin,
+    difficulty: "Avançado",
+    timeframe: "1-5 anos",
+    potential: "Muito Alto (Risco Alto)",
+    color: "from-orange-500 to-red-500",
+    description: "Explore o mercado de ativos digitais com estratégia e cautela",
+    steps: [
+      "Estude blockchain e fundamentos das principais criptos",
+      "Escolha exchanges seguras e confiáveis",
+      "Comece com Bitcoin e Ethereum",
+      "Aprenda sobre carteiras digitais e segurança",
+      "Diversifique e nunca invista mais do que pode perder"
+    ],
+    tips: [
+      "Extremamente volátil - apenas para perfil arrojado",
+      "Use apenas 5-10% do portfólio em cripto",
+      "Ative autenticação de dois fatores em tudo",
+      "HODL: compre e segure a longo prazo"
+    ]
+  },
+  {
+    id: 6,
+    title: "Franquias",
+    category: "Negócios",
+    icon: Store,
+    difficulty: "Intermediário",
+    timeframe: "2-5 anos",
+    potential: "Médio-Alto",
+    color: "from-indigo-500 to-blue-500",
+    description: "Adquira um negócio com modelo comprovado de sucesso",
+    steps: [
+      "Pesquise franquias com bom histórico e suporte",
+      "Analise o capital necessário e retorno esperado",
+      "Visite unidades existentes e converse com franqueados",
+      "Estude o contrato de franquia cuidadosamente",
+      "Execute o plano de negócios com disciplina"
+    ],
+    tips: [
+      "Escolha marcas consolidadas no mercado",
+      "Verifique a saúde financeira da franqueadora",
+      "Considere a localização estratégica do ponto",
+      "Esteja preparado para trabalhar duro nos primeiros anos"
+    ]
+  }
+];
+
+export default function Methods() {
+  const [selectedCategory, setSelectedCategory] = useState("Todos");
+  const [selectedMethod, setSelectedMethod] = useState(null);
+
+  const categories = ["Todos", "Investimentos", "Negócios", "Carreira", "Imóveis"];
+
+  const filteredMethods = selectedCategory === "Todos" 
+    ? methodsData 
+    : methodsData.filter(m => m.category === selectedCategory);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-black via-zinc-900 to-black p-6 md:p-12">
+      <div className="max-w-7xl mx-auto space-y-8">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="space-y-4"
+        >
+          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-white to-amber-500 bg-clip-text text-transparent">
+            Métodos Comprovados
+          </h1>
+          <p className="text-xl text-zinc-400 max-w-3xl">
+            Estratégias testadas e aprovadas por milhares de pessoas que construíram riqueza
+          </p>
+        </motion.div>
+
+        {/* Category Filter */}
+        <div className="flex flex-wrap gap-3">
+          {categories.map((category) => (
+            <Button
+              key={category}
+              onClick={() => setSelectedCategory(category)}
+              variant={selectedCategory === category ? "default" : "outline"}
+              className={selectedCategory === category 
+                ? "bg-gradient-to-r from-amber-500 to-yellow-600 text-black hover:from-amber-600 hover:to-yellow-700" 
+                : "border-zinc-700 text-zinc-300 hover:bg-zinc-800"
+              }
+            >
+              {category}
+            </Button>
+          ))}
+        </div>
+
+        {/* Methods Grid */}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <AnimatePresence mode="wait">
+            {filteredMethods.map((method, index) => (
+              <motion.div
+                key={method.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -20 }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <Card 
+                  className="bg-zinc-900 border-zinc-800 p-6 hover:border-zinc-700 transition-all duration-300 hover:shadow-lg hover:shadow-amber-500/10 cursor-pointer group h-full flex flex-col"
+                  onClick={() => setSelectedMethod(method)}
+                >
+                  <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${method.color} p-3 mb-4 group-hover:scale-110 transition-transform`}>
+                    <method.icon className="w-full h-full text-white" />
+                  </div>
+
+                  <h3 className="text-xl font-bold text-white mb-2 group-hover:text-amber-400 transition-colors">
+                    {method.title}
+                  </h3>
+
+                  <p className="text-zinc-400 text-sm mb-4 flex-1">
+                    {method.description}
+                  </p>
+
+                  <div className="space-y-3 pt-4 border-t border-zinc-800">
+                    <div className="flex items-center gap-2 text-sm">
+                      <BarChart3 className="w-4 h-4 text-zinc-500" />
+                      <span className="text-zinc-400">Dificuldade:</span>
+                      <Badge variant="outline" className="border-zinc-700 text-zinc-300">
+                        {method.difficulty}
+                      </Badge>
+                    </div>
+
+                    <div className="flex items-center gap-2 text-sm">
+                      <Clock className="w-4 h-4 text-zinc-500" />
+                      <span className="text-zinc-400">Prazo:</span>
+                      <span className="text-white">{method.timeframe}</span>
+                    </div>
+
+                    <div className="flex items-center gap-2 text-sm">
+                      <DollarSign className="w-4 h-4 text-zinc-500" />
+                      <span className="text-zinc-400">Potencial:</span>
+                      <span className="text-amber-400 font-medium">{method.potential}</span>
+                    </div>
+                  </div>
+
+                  <Button 
+                    className="w-full mt-4 bg-zinc-800 hover:bg-zinc-700 text-white"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedMethod(method);
+                    }}
+                  >
+                    Ver Detalhes
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </Card>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </div>
+
+        {/* Method Detail Modal */}
+        <AnimatePresence>
+          {selectedMethod && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+              onClick={() => setSelectedMethod(null)}
+            >
+              <motion.div
+                initial={{ scale: 0.9, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.9, opacity: 0 }}
+                className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="p-8 space-y-6">
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-4">
+                      <div className={`w-16 h-16 rounded-2xl bg-gradient-to-br ${selectedMethod.color} p-4`}>
+                        <selectedMethod.icon className="w-full h-full text-white" />
+                      </div>
+                      <div>
+                        <h2 className="text-3xl font-bold text-white">{selectedMethod.title}</h2>
+                        <Badge className={`mt-2 bg-gradient-to-r ${selectedMethod.color} text-white border-none`}>
+                          {selectedMethod.category}
+                        </Badge>
+                      </div>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      onClick={() => setSelectedMethod(null)}
+                      className="text-zinc-400 hover:text-white"
+                    >
+                      ✕
+                    </Button>
+                  </div>
+
+                  <p className="text-zinc-300 text-lg leading-relaxed">
+                    {selectedMethod.description}
+                  </p>
+
+                  <div className="grid md:grid-cols-3 gap-4">
+                    <Card className="bg-zinc-800/50 border-zinc-700 p-4">
+                      <BarChart3 className="w-6 h-6 text-amber-400 mb-2" />
+                      <p className="text-zinc-400 text-sm">Dificuldade</p>
+                      <p className="text-white font-semibold">{selectedMethod.difficulty}</p>
+                    </Card>
+                    <Card className="bg-zinc-800/50 border-zinc-700 p-4">
+                      <Clock className="w-6 h-6 text-blue-400 mb-2" />
+                      <p className="text-zinc-400 text-sm">Prazo Médio</p>
+                      <p className="text-white font-semibold">{selectedMethod.timeframe}</p>
+                    </Card>
+                    <Card className="bg-zinc-800/50 border-zinc-700 p-4">
+                      <DollarSign className="w-6 h-6 text-green-400 mb-2" />
+                      <p className="text-zinc-400 text-sm">Potencial</p>
+                      <p className="text-white font-semibold">{selectedMethod.potential}</p>
+                    </Card>
+                  </div>
+
+                  <div className="space-y-4">
+                    <h3 className="text-2xl font-bold text-white flex items-center gap-2">
+                      <CheckCircle2 className="w-6 h-6 text-amber-400" />
+                      Passo a Passo
+                    </h3>
+                    <div className="space-y-3">
+                      {selectedMethod.steps.map((step, index) => (
+                        <div key={index} className="flex gap-4 items-start">
+                          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-500 to-yellow-600 flex items-center justify-center flex-shrink-0 font-bold text-black">
+                            {index + 1}
+                          </div>
+                          <p className="text-zinc-300 pt-1">{step}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <h3 className="text-2xl font-bold text-white flex items-center gap-2">
+                      💡 Dicas Importantes
+                    </h3>
+                    <div className="space-y-2">
+                      {selectedMethod.tips.map((tip, index) => (
+                        <div key={index} className="flex gap-3 items-start bg-zinc-800/50 p-4 rounded-lg">
+                          <span className="text-amber-400">•</span>
+                          <p className="text-zinc-300">{tip}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}import React, { useState } from "react";
+import { base44 } from "@/api/base44Client";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
+import { 
+  Plus, Target, TrendingUp, Calendar, Edit2, Trash2,
+  CheckCircle2, Clock, DollarSign
+} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
+
+export default function Goals() {
+  const [showForm, setShowForm] = useState(false);
+  const [editingGoal, setEditingGoal] = useState(null);
+  const [formData, setFormData] = useState({
+    title: "",
+    target_amount: "",
+    current_amount: "0",
+    deadline: "",
+    method: "investimentos",
+    notes: ""
+  });
+
+  const queryClient = useQueryClient();
+
+  const { data: goals, isLoading } = useQuery({
+    queryKey: ['goals'],
+    queryFn: () => base44.entities.Goal.list('-created_date'),
+    initialData: [],
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (data) => base44.entities.Goal.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['goals'] });
+      resetForm();
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.Goal.update(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['goals'] });
+      resetForm();
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id) => base44.entities.Goal.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['goals'] });
+    },
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const data = {
+      ...formData,
+      target_amount: parseFloat(formData.target_amount),
+      current_amount: parseFloat(formData.current_amount)
+    };
+
+    if (editingGoal) {
+      updateMutation.mutate({ id: editingGoal.id, data });
+    } else {
+      createMutation.mutate(data);
+    }
+  };
+
+  const resetForm = () => {
+    setFormData({
+      title: "",
+      target_amount: "",
+      current_amount: "0",
+      deadline: "",
+      method: "investimentos",
+      notes: ""
+    });
+    setEditingGoal(null);
+    setShowForm(false);
+  };
+
+  const handleEdit = (goal) => {
+    setEditingGoal(goal);
+    setFormData({
+      title: goal.title,
+      target_amount: goal.target_amount.toString(),
+      current_amount: goal.current_amount.toString(),
+      deadline: goal.deadline,
+      method: goal.method,
+      notes: goal.notes || ""
+    });
+    setShowForm(true);
+  };
+
+  const methodLabels = {
+    investimentos: "Investimentos",
+    empreendedorismo: "Empreendedorismo",
+    renda_extra: "Renda Extra",
+    carreira: "Carreira",
+    imoveis: "Imóveis",
+    acoes: "Ações",
+    criptomoedas: "Criptomoedas",
+    franquias: "Franquias",
+    marketing_digital: "Marketing Digital",
+    diversos: "Diversos"
+  };
+
+  const statusColors = {
+    em_progresso: "bg-blue-500/20 text-blue-400 border-blue-500/30",
+    pausada: "bg-yellow-500/20 text-yellow-400 border-yellow-500/30",
+    concluida: "bg-green-500/20 text-green-400 border-green-500/30",
+    cancelada: "bg-red-500/20 text-red-400 border-red-500/30"
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-black via-zinc-900 to-black p-6 md:p-12">
+      <div className="max-w-6xl mx-auto space-y-8">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div>
+            <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-white to-amber-500 bg-clip-text text-transparent">
+              Minhas Metas
+            </h1>
+            <p className="text-zinc-400 mt-2">Defina e acompanhe seus objetivos financeiros</p>
+          </div>
+          <Button
+            onClick={() => setShowForm(!showForm)}
+            className="bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-black font-semibold"
+          >
+            <Plus className="w-5 h-5 mr-2" />
+            Nova Meta
+          </Button>
+        </div>
+
+        {/* Form */}
+        <AnimatePresence>
+          {showForm && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+            >
+              <Card className="bg-zinc-900 border-zinc-800 p-6">
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <Label className="text-white">Título da Meta</Label>
+                      <Input
+                        value={formData.title}
+                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                        placeholder="Ex: Primeiro Milhão"
+                        className="bg-zinc-800 border-zinc-700 text-white"
+                        required
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-white">Valor Alvo (R$)</Label>
+                      <Input
+                        type="number"
+                        value={formData.target_amount}
+                        onChange={(e) => setFormData({ ...formData, target_amount: e.target.value })}
+                        placeholder="1000000"
+                        className="bg-zinc-800 border-zinc-700 text-white"
+                        required
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-white">Valor Atual (R$)</Label>
+                      <Input
+                        type="number"
+                        value={formData.current_amount}
+                        onChange={(e) => setFormData({ ...formData, current_amount: e.target.value })}
+                        placeholder="0"
+                        className="bg-zinc-800 border-zinc-700 text-white"
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-white">Data Limite</Label>
+                      <Input
+                        type="date"
+                        value={formData.deadline}
+                        onChange={(e) => setFormData({ ...formData, deadline: e.target.value })}
+                        className="bg-zinc-800 border-zinc-700 text-white"
+                        required
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-white">Método Principal</Label>
+                      <Select
+                        value={formData.method}
+                        onValueChange={(value) => setFormData({ ...formData, method: value })}
+                      >
+                        <SelectTrigger className="bg-zinc-800 border-zinc-700 text-white">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {Object.entries(methodLabels).map(([key, label]) => (
+                            <SelectItem key={key} value={key}>{label}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-white">Observações</Label>
+                    <Textarea
+                      value={formData.notes}
+                      onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                      placeholder="Adicione detalhes sobre sua estratégia..."
+                      className="bg-zinc-800 border-zinc-700 text-white min-h-24"
+                    />
+                  </div>
+
+                  <div className="flex gap-3 justify-end">
+                    <Button type="button" variant="outline" onClick={resetForm} className="border-zinc-700 text-zinc-300">
+                      Cancelar
+                    </Button>
+                    <Button type="submit" className="bg-gradient-to-r from-amber-500 to-yellow-600 text-black">
+                      {editingGoal ? "Atualizar" : "Criar"} Meta
+                    </Button>
+                  </div>
+                </form>
+              </Card>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Goals Grid */}
+        <div className="grid md:grid-cols-2 gap-6">
+          {goals.map((goal, index) => {
+            const progress = (goal.current_amount / goal.target_amount) * 100;
+            return (
+              <motion.div
+                key={goal.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1 }}
+              >
+                <Card className="bg-zinc-900 border-zinc-800 p-6 hover:border-zinc-700 transition-all">
+                  <div className="space-y-4">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <h3 className="text-2xl font-bold text-white mb-2">{goal.title}</h3>
+                        <Badge className={statusColors[goal.status] + " border"}>
+                          {goal.status.replace("_", " ")}
+                        </Badge>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => handleEdit(goal)}
+                          className="text-zinc-400 hover:text-white"
+                        >
+                          <Edit2 className="w-4 h-4" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => deleteMutation.mutate(goal.id)}
+                          className="text-zinc-400 hover:text-red-400"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-sm">
+                        <span className="text-zinc-400">Progresso</span>
+                        <span className="text-white font-semibold">{progress.toFixed(1)}%</span>
+                      </div>
+                      <Progress value={progress} className="h-2" />
+                      <div className="flex justify-between text-sm">
+                        <span className="text-zinc-400">
+                          R$ {goal.current_amount.toLocaleString('pt-BR')}
+                        </span>
+                        <span className="text-amber-400 font-semibold">
+                          R$ {goal.target_amount.toLocaleString('pt-BR')}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4 pt-4 border-t border-zinc-800">
+                      <div className="flex items-center gap-2">
+                        <Calendar className="w-4 h-4 text-zinc-500" />
+                        <div>
+                          <p className="text-xs text-zinc-500">Prazo</p>
+                          <p className="text-sm text-white">
+                            {format(new Date(goal.deadline), "dd/MM/yyyy")}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Target className="w-4 h-4 text-zinc-500" />
+                        <div>
+                          <p className="text-xs text-zinc-500">Método</p>
+                          <p className="text-sm text-white">{methodLabels[goal.method]}</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {goal.notes && (
+                      <div className="pt-4 border-t border-zinc-800">
+                        <p className="text-sm text-zinc-400">{goal.notes}</p>
+                      </div>
+                    )}
+                  </div>
+                </Card>
+              </motion.div>
+            );
+          })}
+        </div>
+
+        {goals.length === 0 && !showForm && (
+          <Card className="bg-zinc-900 border-zinc-800 p-12 text-center">
+            <Target className="w-16 h-16 text-zinc-700 mx-auto mb-4" />
+            <h3 className="text-xl font-semibold text-white mb-2">Nenhuma meta definida</h3>
+            <p className="text-zinc-400 mb-6">Comece criando sua primeira meta financeira</p>
+            <Button
+              onClick={() => setShowForm(true)}
+              className="bg-gradient-to-r from-amber-500 to-yellow-600 text-black"
+            >
+              <Plus className="w-5 h-5 mr-2" />
+              Criar Primeira Meta
+            </Button>
+          </Card>
+        )}
+      </div>
+    </div>
+  );
+}import React, { useState } from "react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Calculator, TrendingUp, Clock, DollarSign, Sparkles } from "lucide-react";
+import { motion } from "framer-motion";
+
+export default function Calculators() {
+  const [compoundCalc, setCompoundCalc] = useState({
+    initial: "10000",
+    monthly: "1000",
+    rate: "10",
+    years: "10"
+  });
+  const [millionCalc, setMillionCalc] = useState({
+    current: "50000",
+    monthly: "2000",
+    rate: "12"
+  });
+
+  const calculateCompound = () => {
+    const P = parseFloat(compoundCalc.initial);
+    const PMT = parseFloat(compoundCalc.monthly);
+    const r = parseFloat(compoundCalc.rate) / 100 / 12;
+    const n = parseFloat(compoundCalc.years) * 12;
+
+    const futureValue = P * Math.pow(1 + r, n) + PMT * ((Math.pow(1 + r, n) - 1) / r);
+    const totalInvested = P + (PMT * n);
+    const earnings = futureValue - totalInvested;
+
+    return { futureValue, totalInvested, earnings };
+  };
+
+  const calculateTimeToMillion = () => {
+    const P = parseFloat(millionCalc.current);
+    const PMT = parseFloat(millionCalc.monthly);
+    const r = parseFloat(millionCalc.rate) / 100 / 12;
+    const FV = 1000000;
+
+    if (PMT === 0) {
+      const months = Math.log(FV / P) / Math.log(1 + r);
+      return { months: Math.ceil(months), years: (months / 12).toFixed(1) };
+    }
+
+    let months = 0;
+    let balance = P;
+    while (balance < FV && months < 1200) {
+      balance = balance * (1 + r) + PMT;
+      months++;
+    }
+
+    return { months, years: (months / 12).toFixed(1) };
+  };
+
+  const compoundResult = calculateCompound();
+  const millionResult = calculateTimeToMillion();
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-black via-zinc-900 to-black p-6 md:p-12">
+      <div className="max-w-7xl mx-auto space-y-8">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="space-y-4"
+        >
+          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-white to-amber-500 bg-clip-text text-transparent">
+            Calculadoras Financeiras
+          </h1>
+          <p className="text-xl text-zinc-400 max-w-3xl">
+            Simule seus investimentos e descubra o caminho até seus objetivos
+          </p>
+        </motion.div>
+
+        <div className="grid lg:grid-cols-2 gap-8">
+          {/* Juros Compostos */}
+          <Card className="bg-zinc-900 border-zinc-800 p-8">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center">
+                <TrendingUp className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h2 className="text-2xl font-bold text-white">Juros Compostos</h2>
+                <p className="text-zinc-400 text-sm">A mágica dos investimentos</p>
+              </div>
+            </div>
+
+            <div className="space-y-4 mb-6">
+              <div className="space-y-2">
+                <Label className="text-white">Valor Inicial (R$)</Label>
+                <Input
+                  type="number"
+                  value={compoundCalc.initial}
+                  onChange={(e) => setCompoundCalc({ ...compoundCalc, initial: e.target.value })}
+                  className="bg-zinc-800 border-zinc-700 text-white"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-white">Aporte Mensal (R$)</Label>
+                <Input
+                  type="number"
+                  value={compoundCalc.monthly}
+                  onChange={(e) => setCompoundCalc({ ...compoundCalc, monthly: e.target.value })}
+                  className="bg-zinc-800 border-zinc-700 text-white"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-white">Taxa Anual (%)</Label>
+                <Input
+                  type="number"
+                  step="0.1"
+                  value={compoundCalc.rate}
+                  onChange={(e) => setCompoundCalc({ ...compoundCalc, rate: e.target.value })}
+                  className="bg-zinc-800 border-zinc-700 text-white"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-white">Período (anos)</Label>
+                <Input
+                  type="number"
+                  value={compoundCalc.years}
+                  onChange={(e) => setCompoundCalc({ ...compoundCalc, years: e.target.value })}
+                  className="bg-zinc-800 border-zinc-700 text-white"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-4 p-6 bg-gradient-to-br from-blue-900/30 to-cyan-900/30 border border-blue-500/30 rounded-xl">
+              <div className="flex items-center gap-2 text-blue-400 font-semibold">
+                <Sparkles className="w-5 h-5" />
+                Resultado
+              </div>
+              
+              <div className="space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-zinc-400">Valor Final:</span>
+                  <span className="text-2xl font-bold text-white">
+                    R$ {compoundResult.futureValue.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}
+                  </span>
+                </div>
+                
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-zinc-400">Total Investido:</span>
+                  <span className="text-zinc-300">
+                    R$ {compoundResult.totalInvested.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}
+                  </span>
+                </div>
+                
+                <div className="flex justify-between items-center text-sm">
+                  <span className="text-zinc-400">Rendimento:</span>
+                  <span className="text-green-400 font-semibold">
+                    R$ {compoundResult.earnings.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </Card>
+
+          {/* Tempo até 1 Milhão */}
+          <Card className="bg-zinc-900 border-zinc-800 p-8">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500 to-yellow-600 flex items-center justify-center">
+                <Clock className="w-6 h-6 text-black" />
+              </div>
+              <div>
+                <h2 className="text-2xl font-bold text-white">Caminho ao Milhão</h2>
+                <p className="text-zinc-400 text-sm">Quanto tempo falta?</p>
+              </div>
+            </div>
+
+            <div className="space-y-4 mb-6">
+              <div className="space-y-2">
+                <Label className="text-white">Patrimônio Atual (R$)</Label>
+                <Input
+                  type="number"
+                  value={millionCalc.current}
+                  onChange={(e) => setMillionCalc({ ...millionCalc, current: e.target.value })}
+                  className="bg-zinc-800 border-zinc-700 text-white"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-white">Aporte Mensal (R$)</Label>
+                <Input
+                  type="number"
+                  value={millionCalc.monthly}
+                  onChange={(e) => setMillionCalc({ ...millionCalc, monthly: e.target.value })}
+                  className="bg-zinc-800 border-zinc-700 text-white"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-white">Retorno Anual Esperado (%)</Label>
+                <Input
+                  type="number"
+                  step="0.1"
+                  value={millionCalc.rate}
+                  onChange={(e) => setMillionCalc({ ...millionCalc, rate: e.target.value })}
+                  className="bg-zinc-800 border-zinc-700 text-white"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-4 p-6 bg-gradient-to-br from-amber-900/30 to-yellow-900/30 border border-amber-500/30 rounded-xl">
+              <div className="flex items-center gap-2 text-amber-400 font-semibold">
+                <DollarSign className="w-5 h-5" />
+                Tempo até R$ 1.000.000
+              </div>
+              
+              <div className="text-center py-6">
+                <div className="text-6xl font-bold text-white mb-2">
+                  {millionResult.years}
+                </div>
+                <div className="text-xl text-zinc-400">anos</div>
+                <div className="text-sm text-zinc-500 mt-2">
+                  ({millionResult.months} meses)
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-zinc-700">
+                <p className="text-sm text-zinc-400 text-center">
+                  Mantendo o aporte mensal de <span className="text-white font-semibold">
+                    R$ {parseFloat(millionCalc.monthly).toLocaleString('pt-BR')}
+                  </span> com retorno de <span className="text-amber-400 font-semibold">
+                    {millionCalc.rate}% ao ano
+                  </span>
+                </p>
+              </div>
+            </div>
+          </Card>
+        </div>
+
+        {/* Info Cards */}
+        <div className="grid md:grid-cols-3 gap-6">
+          <Card className="bg-gradient-to-br from-purple-900/30 to-pink-900/30 border-purple-500/30 p-6">
+            <h3 className="text-white font-semibold mb-2 flex items-center gap-2">
+              <Calculator className="w-5 h-5 text-purple-400" />
+              Dica: Juros Compostos
+            </h3>
+            <p className="text-zinc-300 text-sm">
+              Quanto mais cedo começar, maior o efeito dos juros compostos. 
+              Tempo é seu maior aliado na construção de riqueza.
+            </p>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-blue-900/30 to-cyan-900/30 border-blue-500/30 p-6">
+            <h3 className="text-white font-semibold mb-2 flex items-center gap-2">
+              <TrendingUp className="w-5 h-5 text-blue-400" />
+              Dica: Consistência
+            </h3>
+            <p className="text-zinc-300 text-sm">
+              Aportes mensais regulares são mais importantes que grandes investimentos esporádicos.
+              Disciplina vence o mercado.
+            </p>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-green-900/30 to-emerald-900/30 border-green-500/30 p-6">
+            <h3 className="text-white font-semibold mb-2 flex items-center gap-2">
+              <DollarSign className="w-5 h-5 text-green-400" />
+              Dica: Diversificação
+            </h3>
+            <p className="text-zinc-300 text-sm">
+              Nunca coloque todos os ovos na mesma cesta. 
+              Diversifique entre diferentes ativos e classes de investimento.
+            </p>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
+  "name": "Goal",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "T\u00edtulo da meta financeira"
+    },
+    "target_amount": {
+      "type": "number",
+      "description": "Valor alvo em reais"
+    },
+    "current_amount": {
+      "type": "number",
+      "description": "Valor atual conquistado",
+      "default": 0
+    },
+    "deadline": {
+      "type": "string",
+      "format": "date",
+      "description": "Data limite para atingir a meta"
+    },
+    "method": {
+      "type": "string",
+      "enum": [
+        "investimentos",
+        "empreendedorismo",
+        "renda_extra",
+        "carreira",
+        "imoveis",
+        "acoes",
+        "criptomoedas",
+        "franquias",
+        "marketing_digital",
+        "diversos"
+      ],
+      "description": "M\u00e9todo principal utilizado"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "em_progresso",
+        "pausada",
+        "concluida",
+        "cancelada"
+      ],
+      "default": "em_progresso"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Observa\u00e7\u00f5es sobre a meta"
+    }
+  },
+  "required": [
+    "title",
+    "target_amount",
+    "method"
+  ]
+}
+  "name": "Progress",
+  "type": "object",
+  "properties": {
+    "goal_id": {
+      "type": "string",
+      "description": "ID da meta relacionada"
+    },
+    "amount": {
+      "type": "number",
+      "description": "Valor do progresso"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Data do registro"
+    },
+    "description": {
+      "type": "string",
+      "description": "Descri\u00e7\u00e3o do progresso"
+    },
+    "milestone": {
+      "type": "boolean",
+      "default": false,
+      "description": "Se \u00e9 um marco importante"
+    }
+  },
+  "required": [
+    "goal_id",
+    "amount",
+    "date"
+  ]
+}import React from "react";
+import { Link, useLocation } from "react-router-dom";
+import { createPageUrl } from "@/utils";
+import { TrendingUp, Target, Calculator, BookOpen, Menu, X } from "lucide-react";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarHeader,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar";
+
+const navigationItems = [
+  {
+    title: "Início",
+    url: createPageUrl("Home"),
+    icon: TrendingUp,
+  },
+  {
+    title: "Métodos",
+    url: createPageUrl("Methods"),
+    icon: BookOpen,
+  },
+  {
+    title: "Minhas Metas",
+    url: createPageUrl("Goals"),
+    icon: Target,
+  },
+  {
+    title: "Calculadoras",
+    url: createPageUrl("Calculators"),
+    icon: Calculator,
+  },
+];
+
+export default function Layout({ children, currentPageName }) {
+  const location = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
+
+  return (
+    <SidebarProvider>
+      <style>{`
+        :root {
+          --primary-gold: #D4AF37;
+          --dark-bg: #0A0A0A;
+          --card-bg: #1A1A1A;
+          --text-primary: #FFFFFF;
+          --text-secondary: #A0A0A0;
+        }
+      `}</style>
+      
+      <div className="min-h-screen flex w-full bg-gradient-to-br from-black via-zinc-900 to-black">
+        <Sidebar className="border-r border-zinc-800 bg-zinc-950">
+          <SidebarHeader className="border-b border-zinc-800 p-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-gradient-to-br from-yellow-400 to-amber-600 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/20">
+                <TrendingUp className="w-6 h-6 text-black" />
+              </div>
+              <div>
+                <h2 className="font-bold text-white text-lg tracking-tight">Caminho ao Milhão</h2>
+                <p className="text-xs text-zinc-400">Construa sua riqueza</p>
+              </div>
+            </div>
+          </SidebarHeader>
+          
+          <SidebarContent className="p-3">
+            <SidebarGroup>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {navigationItems.map((item) => (
+                    <SidebarMenuItem key={item.title}>
+                      <SidebarMenuButton 
+                        asChild 
+                        className={`hover:bg-zinc-800 transition-all duration-200 rounded-xl mb-1 ${
+                          location.pathname === item.url 
+                            ? 'bg-gradient-to-r from-amber-500/20 to-yellow-600/20 text-amber-400 border border-amber-500/30' 
+                            : 'text-zinc-400 hover:text-white'
+                        }`}
+                      >
+                        <Link to={item.url} className="flex items-center gap-3 px-4 py-3">
+                          <item.icon className="w-5 h-5" />
+                          <span className="font-medium">{item.title}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          </SidebarContent>
+        </Sidebar>
+
+        <main className="flex-1 flex flex-col">
+          <header className="bg-zinc-950/50 backdrop-blur-xl border-b border-zinc-800 px-6 py-4 md:hidden">
+            <div className="flex items-center gap-4">
+              <SidebarTrigger className="hover:bg-zinc-800 p-2 rounded-lg transition-colors" />
+              <h1 className="text-xl font-bold text-white">Caminho ao Milhão</h1>
+            </div>
+          </header>
+
+          <div className="flex-1 overflow-auto">
+            {children}
+          </div>
+        </main>
+      </div>
+    </SidebarProvider>
+  );
+}// JavaScript Example: Reading Entities
+// Filterable fields: title, target_amount, current_amount, deadline, method, status, notes
+async function fetchGoalEntities() {
+    const response = await fetch(`https://app.base44.com/api/apps/6914aaee0914fd14c3e0c26f/entities/Goal`, {
+        headers: {
+            'api_key': '3593e48a7d974d2a8aa6a437a5384d98', // or use await User.me() to get the API key
+            'Content-Type': 'application/json'
+        }
+    });
+    const data = await response.json();
+    console.log(data);
+}
+
+// JavaScript Example: Updating an Entity
+// Filterable fields: title, target_amount, current_amount, deadline, method, status, notes
+async function updateGoalEntity(entityId, updateData) {
+    const response = await fetch(`https://app.base44.com/api/apps/6914aaee0914fd14c3e0c26f/entities/Goal/${entityId}`, {
+        method: 'PUT',
+        headers: {
+            'api_key': '3593e48a7d974d2a8aa6a437a5384d98', // or use await User.me() to get the API key
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(updateData)
+    });
+    const data = await response.json();
+    console.log(data);
+}
